@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge Primary Science Year 4 – Unit 1: Living Things</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f7ff;
+    }
+    .tab-active {
+      background-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+    .card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    .bone-hotspot {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .bone-hotspot:hover {
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-800 text-white sticky top-0 z-50 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/15 p-2.5 rounded-2xl backdrop-blur-sm text-2xl">🦴</div>
+        <div>
+          <span class="text-xs uppercase tracking-wider font-bold text-sky-200 block">Cambridge Primary Science • Year 4</span>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">Unit 1: Living Things</h1>
+        </div>
+      </div>
+
+      <!-- Quick Exam Mode Shortcut -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchTab('revision')" class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 px-4 py-2 rounded-xl text-sm font-extrabold shadow-md transition">
+          <span>⭐</span>
+          <span>Exam Revision Hub</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lesson Navigation Bar -->
+    <nav class="bg-sky-900/50 border-t border-white/10 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 min-w-max">
+        <button onclick="switchTab('1.1')" id="nav-1.1" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-sky-100 hover:bg-white/10 transition">1.1 Bones & Skeletons</button>
+        <button onclick="switchTab('1.2')" id="nav-1.2" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-sky-100 hover:bg-white/10 transition">1.2 Why We Need a Skeleton</button>
+        <button onclick="switchTab('1.3')" id="nav-1.3" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-sky-100 hover:bg-white/10 transition">1.3 Skeletons & Movement</button>
+        <button onclick="switchTab('1.4')" id="nav-1.4" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-sky-100 hover:bg-white/10 transition">1.4 Different Skeletons</button>
+        <button onclick="switchTab('1.5')" id="nav-1.5" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold text-sky-100 hover:bg-white/10 transition">1.5 Medicines & Diseases</button>
+        <button onclick="switchTab('revision')" id="nav-revision" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-amber-300 hover:bg-white/10 transition">🎯 Unit 1 Exam Revision</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-content" class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Dynamic Lesson Content Injected Here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 text-center text-sm mt-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="font-semibold text-slate-300">Cambridge Primary Science Year 4 – Unit 1 Study and Exam Revision</p>
+      <p class="text-xs mt-1 text-slate-400">Made by Julia Ibrahim</p>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== STATE MANAGEMENT ====================
+    let currentTab = '1.1';
+    let selectedBone = null;
+    let armState = 'lifted'; // 'lifted' or 'lowered'
+    let keyStep = 'start';
+    let flashcardIndex = 0;
+    let isFlipped = false;
+
+    // Interactive states for 1.5 & Revision
+    let foundMedWords = [];
+    let selectedMatchWord = null;
+    let matchedPairs = [];
+    let miraChartValues = { Mira: 22, Naima: 0, Gita: 0, Padmini: 0 };
+
+    // Student Name & Quiz Score Tracker State
+    const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyh64VwjNzKZaqxWTdqkGKxFeGtgzFqlAUKq1XFvOR-PIjLQKDZTe_4EV5SEfv0BoXgkQ/exec';
+    let studentName = '';
+    let quizAnswersState = {}; // stores { 'quizId-qIdx': { selected: number, isCorrect: boolean } }
+    let submitStatus = { loading: false, message: '', type: '' };
+
+    // ==================== CURRICULUM DATA ====================
+    const vocabulary = [
+      { word: "Skeleton", lesson: "1.1", def: "The strong frame of bones inside our body that supports us and gives us shape." },
+      { word: "Skull", lesson: "1.1", def: "The bones of the head that protect the brain." },
+      { word: "Jaw", lesson: "1.1", def: "The bone in the lower part of the head that moves when we chew food or talk." },
+      { word: "Rib cage / Ribs", lesson: "1.1", def: "Curved bones in the chest that protect the heart and lungs." },
+      { word: "Spine", lesson: "1.1", def: "The row of small bones (vertebrae) running down the middle of our back." },
+      { word: "Hip", lesson: "1.1", def: "The bone that joins your leg to the upper part of your body." },
+      { word: "Frame", lesson: "1.2", def: "Something that gives support and shape from the inside." },
+      { word: "Organs", lesson: "1.2", def: "Parts inside the body (like the heart, lungs, and brain) that do different jobs." },
+      { word: "Function", lesson: "1.2", def: "The job or use of a part of the body, such as protection or support." },
+      { word: "Fracture", lesson: "1.2", def: "A broken bone. Doctors take X-ray photos to see fractures." },
+      { word: "Model", lesson: "1.3", def: "An object or drawing that helps us understand how something works that we cannot see in real life." },
+      { word: "Muscles", lesson: "1.3", def: "Parts of the body joined to bones that contract and relax to allow movement." },
+      { word: "Contract", lesson: "1.3", def: "When a muscle pulls on a bone and gets shorter and fatter." },
+      { word: "Relax", lesson: "1.3", def: "When a muscle rests and gets longer and thinner." },
+      { word: "Vertebrate", lesson: "1.4", def: "An animal that has a backbone (spine) inside its body." },
+      { word: "Invertebrate", lesson: "1.4", def: "An animal that does not have a backbone." },
+      { word: "Exoskeleton", lesson: "1.4", def: "A hard covering or skeleton found on the outside of an animal's body (e.g., crab, beetle)." },
+      { word: "Identification key", lesson: "1.4", def: "A set of yes/no questions used to sort and name living things." },
+      { word: "Medicines", lesson: "1.5", def: "Drugs that make our bodies better when we are ill, or prevent us from getting ill." },
+      { word: "Vaccine", lesson: "1.5", def: "A type of medicine (usually given as an injection) that prevents an infectious disease." }
+    ];
+
+    const matchingData = [
+      { word: "Skeleton", meaning: "the hard, strong frame that supports our body" },
+      { word: "Bones", meaning: "hard parts that form the skeleton" },
+      { word: "Skull", meaning: "the bones of the head" },
+      { word: "Rib cage", meaning: "the bones in your chest" },
+      { word: "Spine", meaning: "the bones in your back" },
+      { word: "Hip", meaning: "the bone that joins your leg to the upper part of your body" },
+      { word: "Jaw", meaning: "the bone that moves when we eat or talk" },
+      { word: "Muscles", meaning: "parts joined to bones that contract and relax to allow movement" },
+      { word: "Vertebrate", meaning: "an animal that has a backbone inside its body" },
+      { word: "Exoskeleton", meaning: "a hard covering on the outside of an animal's body" }
+    ];
+
+    const boneDetails = {
+      skull: {
+        name: "Skull",
+        desc: "The bones of the head. It forms a hard helmet around your brain to protect it from injury.",
+        examTip: "Exam Question: What are the bones of the head called? → Skull."
+      },
+      jaw: {
+        name: "Jaw",
+        desc: "The lower part of the head bones. It is the only skull bone that moves so we can chew food and speak.",
+        examTip: "Exam Question: Name the bone that moves when we chew food → Jaw."
+      },
+      ribs: {
+        name: "Rib cage / Ribs",
+        desc: "Curved bones in the chest that form a protective cage around our heart and lungs.",
+        examTip: "Exam Question: What are the bones of the chest called? → Ribs / Rib cage."
+      },
+      spine: {
+        name: "Spine (Backbone)",
+        desc: "A strong row of 33 small bones in our back. It supports the upper body and lets us bend and twist.",
+        examTip: "Exam Question: What is the row of bones in our back called? → Spine."
+      },
+      arm: {
+        name: "Arm bones",
+        desc: "Long, strong bones in the upper and lower arm that help us lift, push, and reach objects.",
+        examTip: "Remember: Different bones have different shapes and sizes because they do different jobs!"
+      },
+      leg: {
+        name: "Leg bones",
+        desc: "The longest and strongest bones in our body! They support our weight and help us walk, run, and jump.",
+        examTip: "Remember: As we grow from a baby to an adult, our leg and arm bones get longer and thicker."
+      }
+    };
+
+    const quizzes = {
+      "1.1": [
+        {
+          q: "What are the bones of the head called?",
+          options: ["Ribs", "Skull", "Spine", "Jaw"],
+          answer: 1,
+          exp: "The skull is the group of bones in the head that protects the brain."
+        },
+        {
+          q: "Which bone moves when we chew food?",
+          options: ["Spine", "Skull", "Jaw", "Rib cage"],
+          answer: 2,
+          exp: "The jaw bone moves up and down when we chew food or talk."
+        },
+        {
+          q: "Why are the bones of your skeleton different shapes and sizes?",
+          options: ["To make us look funny", "Because they have different jobs (functions)", "Because some bones are made of wood", "Only adults have different bone shapes"],
+          answer: 1,
+          exp: "Bones have different shapes and sizes so they can do different jobs, such as flat ribs for protection and long leg bones for movement."
+        }
+      ],
+      "1.2": [
+        {
+          q: "Which organs are protected by the rib cage?",
+          options: ["Brain and eyes", "Heart and lungs", "Stomach and kidneys", "Arms and legs"],
+          answer: 1,
+          exp: "The rib cage forms a protective barrier around the heart and lungs in the chest."
+        },
+        {
+          q: "What is a broken bone called, and how do doctors see it?",
+          options: ["A muscle; with a telescope", "A fracture; with an X-ray", "A joint; with a magnifying glass", "A spine; with a thermometer"],
+          answer: 1,
+          exp: "A broken bone is called a fracture. Doctors take special photos called X-rays to see inside the body."
+        },
+        {
+          q: "If Nasreen's upper arm bone is 23 cm and her baby brother Ahmed's is 14 cm, why is Nasreen's bone longer?",
+          options: ["Nasreen is older and her skeleton has grown more", "Ahmed does not have a skeleton", "Girls always have longer bones than boys", "Ahmed broke his arm"],
+          answer: 0,
+          exp: "We grow bigger because our skeleton grows! Older children have longer and thicker bones than babies."
+        }
+      ],
+      "1.3": [
+        {
+          q: "How do muscles work to move our bones?",
+          options: ["By pushing on bones", "By pulling on bones when they contract", "By melting and freezing", "By working alone one at a time"],
+          answer: 1,
+          exp: "Muscles can only PULL on bones—they never push! They work in pairs."
+        },
+        {
+          q: "When you lift a weight, what happens to the muscle at the front of your upper arm (bicep)?",
+          options: ["It relaxes and gets longer and thinner", "It contracts and gets shorter and fatter", "It disappears", "It turns into bone"],
+          answer: 1,
+          exp: "When a muscle works, it contracts—becoming shorter and fatter—to pull the forearm bone up."
+        },
+        {
+          q: "In Amira and Jessie's arm model, what happens to the forearm when you pull on the front elastic band (bicep)?",
+          options: ["The forearm drops down", "The forearm lifts up", "The shoulder breaks", "Nothing happens"],
+          answer: 1,
+          exp: "Pulling the front band acts like the bicep contracting, which pulls the forearm upward."
+        }
+      ],
+      "1.4": [
+        {
+          q: "What is the scientific word for an animal that has a backbone?",
+          options: ["Invertebrate", "Exoskeleton", "Vertebrate", "Insect"],
+          answer: 2,
+          exp: "Animals with a backbone (spine) inside their body are called vertebrates (e.g., fish, cat, rabbit, human)."
+        },
+        {
+          q: "Which of these animals has an exoskeleton on the outside of its body?",
+          options: ["Earthworm", "Cat", "Beetle / Crab", "Fish"],
+          answer: 2,
+          exp: "Insects (like beetles and ants) and crustaceans (like crabs) have a hard outer covering called an exoskeleton."
+        },
+        {
+          q: "Using an identification key: An animal has NO legs and NO shell, and has many body segments. What is it?",
+          options: ["Snail", "Slug", "Earthworm", "Spider"],
+          answer: 2,
+          exp: "Following the key: No legs → No shell → Many body segments = Earthworm!"
+        }
+      ],
+      "1.5": [
+        {
+          q: "Which type of medicine in the word grid can PREVENT an illness before we get sick?",
+          options: ["Ointment", "Inhaler", "Vaccine", "Mixture"],
+          answer: 2,
+          exp: "A vaccine prevents infectious diseases by helping the body build protection before germs attack."
+        },
+        {
+          q: "Which type of medicine helps a person who has breathing problems (like asthma)?",
+          options: ["Inhaler", "Tablet", "Ointment", "Injection"],
+          answer: 0,
+          exp: "An inhaler sends medicine directly into the lungs to help people with breathing problems."
+        },
+        {
+          q: "Marcus has a headache, finds tablets in the bathroom, and takes three of them without asking. Why is this unsafe?",
+          options: ["He did not check with an adult first", "The tablets belong to his mother, not him", "He took three tablets without reading the label/instructions", "All of the above!"],
+          answer: 3,
+          exp: "All of these are dangerous! Never take someone else's medicine, always ask an adult, and always follow the label instructions."
+        }
+      ],
+      "revision": [
+        {
+          q: "1. What is the hard, strong frame that supports our body from the inside?",
+          options: ["Muscle", "Skeleton", "Exoskeleton", "Organ"],
+          answer: 1,
+          exp: "A skeleton is a frame that gives support and shape from the inside."
+        },
+        {
+          q: "2. What are the bones of the head called?",
+          options: ["Rib cage", "Spine", "Skull", "Hip"],
+          answer: 2,
+          exp: "The skull is the group of bones in the head that protects the brain."
+        },
+        {
+          q: "3. Which bone joins your leg to the upper part of your body?",
+          options: ["Jaw", "Hip", "Rib", "Skull"],
+          answer: 1,
+          exp: "The hip bone connects the leg bones to the upper body."
+        },
+        {
+          q: "4. What is the bone that moves when we eat or talk?",
+          options: ["Jaw", "Spine", "Rib cage", "Hip"],
+          answer: 0,
+          exp: "The jaw is the movable bone in the lower head."
+        },
+        {
+          q: "5. What is the job (function) of the rib cage?",
+          options: ["To help us chew food", "To protect the heart and lungs", "To protect the brain", "To pump blood"],
+          answer: 1,
+          exp: "The ribs form a protective cage around the heart and lungs."
+        },
+        {
+          q: "6. What is the row of bones in our back called?",
+          options: ["Spine", "Skull", "Ribs", "Arm bone"],
+          answer: 0,
+          exp: "The spine (backbone) is the row of bones running down our back."
+        },
+        {
+          q: "7. What do we call a broken bone?",
+          options: ["A model", "A fracture", "An X-ray", "A contract"],
+          answer: 1,
+          exp: "A broken bone is called a fracture."
+        },
+        {
+          q: "8. How do doctors see if a bone inside the body is broken?",
+          options: ["With a microscope", "By taking an X-ray photo", "With a stethoscope", "By using a thermometer"],
+          answer: 1,
+          exp: "Doctors take special photos called X-rays to see bones inside the body."
+        },
+        {
+          q: "9. At about what age do human bones stop growing longer?",
+          options: ["5 to 6 years old", "10 to 12 years old", "18 to 20 years old", "50 to 60 years old"],
+          answer: 2,
+          exp: "Human bones grow from birth until we are about 18 to 20 years old."
+        },
+        {
+          q: "10. What is an object or drawing that helps us understand how something works that we cannot see in real life?",
+          options: ["A fracture", "A model", "A vaccine", "A vertebrate"],
+          answer: 1,
+          exp: "A scientific model helps us understand how hidden things (like muscles and bones) work."
+        },
+        {
+          q: "11. Muscles always work in groups of two. What do we call a group of two muscles working together?",
+          options: ["Pairs", "Frames", "Organs", "Segments"],
+          answer: 0,
+          exp: "Muscles work in pairs—when one contracts, the other relaxes."
+        },
+        {
+          q: "12. When a muscle is working, it pulls on a bone and gets shorter and fatter. What is this called?",
+          options: ["Relaxing", "Contracting", "Fracturing", "Growing"],
+          answer: 1,
+          exp: "When a muscle works, it contracts (gets shorter and fatter)."
+        },
+        {
+          q: "13. When a muscle is resting, it gets longer and thinner. What is this called?",
+          options: ["Contracting", "Pushing", "Relaxing", "Supporting"],
+          answer: 2,
+          exp: "When a muscle rests, it relaxes (gets longer and thinner)."
+        },
+        {
+          q: "14. Why is a monkey classified as a vertebrate?",
+          options: ["Because it has fur", "Because it has a spine (backbone)", "Because it lives in trees", "Because it has an exoskeleton"],
+          answer: 1,
+          exp: "Vertebrates are animals that have a spine/backbone inside their body."
+        },
+        {
+          q: "15. Why is a crab classified as an invertebrate?",
+          options: ["Because it lives in water", "Because it has no spine (backbone)", "Because it has legs", "Because it can swim"],
+          answer: 1,
+          exp: "Invertebrates are animals without a backbone."
+        },
+        {
+          q: "16. What do we call the hard covering on the outside of a crab or beetle's body?",
+          options: ["Endoskeleton", "Exoskeleton", "Rib cage", "Spine"],
+          answer: 1,
+          exp: "An exoskeleton is a hard outer skeleton that supports and protects invertebrates like crabs and beetles."
+        },
+        {
+          q: "17. Which type of medicine is breathed in to help a person with breathing problems?",
+          options: ["Ointment", "Inhaler", "Tablet", "Injection"],
+          answer: 1,
+          exp: "An inhaler delivers medicine into the lungs for breathing problems."
+        },
+        {
+          q: "18. Which type of medicine can prevent us from getting an infectious disease?",
+          options: ["Vaccine", "Ointment", "Painkiller", "Mixture"],
+          answer: 0,
+          exp: "A vaccine prevents infectious diseases."
+        },
+        {
+          q: "19. Mrs. Pather's medicine label says: 'Take two tablets every day for five days. Take one tablet after breakfast and one tablet after supper.' What is the total number of tablets she must take?",
+          options: ["2 tablets", "5 tablets", "7 tablets", "10 tablets"],
+          answer: 3,
+          exp: "2 tablets per day × 5 days = 10 tablets in total."
+        },
+        {
+          q: "20. In Mira's group, Naima's lower leg bone is 25 cm and Gita's is 20 cm. What is the difference in length between the longest and shortest bone?",
+          options: ["2 cm", "3 cm", "5 cm", "45 cm"],
+          answer: 2,
+          exp: "25 cm (longest) − 20 cm (shortest) = 5 cm difference."
+        }
+      ]
+    };
+
+    // ==================== NAVIGATION & RENDERING ====================
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('tab-active'));
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if (activeBtn) activeBtn.classList.add('tab-active');
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      const container = document.getElementById('app-content');
+      if (currentTab === '1.1') container.innerHTML = renderLesson1_1();
+      else if (currentTab === '1.2') container.innerHTML = renderLesson1_2();
+      else if (currentTab === '1.3') container.innerHTML = renderLesson1_3();
+      else if (currentTab === '1.4') container.innerHTML = renderLesson1_4();
+      else if (currentTab === '1.5') container.innerHTML = renderLesson1_5();
+      else if (currentTab === 'revision') container.innerHTML = renderRevisionHub();
+    }
+
+    // ==================== LESSON 1.1 ====================
+    function renderLesson1_1() {
+      const boneInfo = selectedBone ? boneDetails[selectedBone] : null;
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-sky-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 1 • Lesson 1.1</span>
+              <span class="text-xs font-semibold text-slate-400">Core Curriculum & Interactive Lab</span>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">1.1 Bones and Skeletons</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Humans and many animals have a strong frame of bones inside their body called a <strong>skeleton</strong>. Let’s explore the main bones of the human skeleton and discover why they have different shapes and sizes!
+            </p>
+
+            <div class="mt-6 bg-sky-50/70 rounded-2xl p-5 border border-sky-100">
+              <h3 class="text-sm font-extrabold text-sky-900 uppercase tracking-wide mb-3 flex items-center gap-2">
+                <span>🎯</span> Learning Objectives (Exam Checklist)
+              </h3>
+              <ul class="space-y-2 text-sm text-slate-700">
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> I can identify and label the main bones of the human skeleton (skull, jaw, rib cage, spine, arm bone, leg bone).</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> I can explain why bones have different shapes and sizes (to do different jobs).</li>
+                <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> I can match animal skeletons to the animals they come from (birds, rabbits, frogs, crocodiles).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-indigo-600">Interactive Diagram</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Tap Any Bone on the Skeleton to Inspect It</h3>
+              </div>
+              <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-3 py-1 rounded-full">Click labels or hotspots</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-6 bg-slate-900 rounded-2xl p-4 flex justify-center relative">
+                <svg viewBox="0 0 300 420" class="w-full max-w-[270px] h-auto select-none">
+                  <g class="bone-hotspot" onclick="selectBone('skull')">
+                    <ellipse cx="150" cy="48" rx="28" ry="32" fill="${selectedBone==='skull'?'#38bdf8':'#f8fafc'}" stroke="#94a3b8" stroke-width="2"/>
+                    <circle cx="140" cy="44" r="5" fill="#0f172a"/>
+                    <circle cx="160" cy="44" r="5" fill="#0f172a"/>
+                    <polygon points="150,52 146,60 154,60" fill="#0f172a"/>
+                  </g>
+                  <g class="bone-hotspot" onclick="selectBone('jaw')">
+                    <path d="M132,68 Q150,92 168,68 L162,82 Q150,95 138,82 Z" fill="${selectedBone==='jaw'?'#38bdf8':'#e2e8f0'}" stroke="#64748b" stroke-width="1.5"/>
+                  </g>
+                  <g class="bone-hotspot" onclick="selectBone('spine')">
+                    <rect x="144" y="86" width="12" height="125" rx="5" fill="${selectedBone==='spine'?'#38bdf8':'#cbd5e1'}"/>
+                    <line x1="142" y1="100" x2="158" y2="100" stroke="#475569" stroke-width="2"/>
+                    <line x1="142" y1="120" x2="158" y2="120" stroke="#475569" stroke-width="2"/>
+                    <line x1="142" y1="140" x2="158" y2="140" stroke="#475569" stroke-width="2"/>
+                    <line x1="142" y1="160" x2="158" y2="160" stroke="#475569" stroke-width="2"/>
+                    <line x1="142" y1="180" x2="158" y2="180" stroke="#475569" stroke-width="2"/>
+                    <line x1="142" y1="200" x2="158" y2="200" stroke="#475569" stroke-width="2"/>
+                  </g>
+                  <g class="bone-hotspot" onclick="selectBone('ribs')">
+                    <path d="M115,105 Q150,95 185,105 Q190,145 178,168 Q150,160 122,168 Q110,145 115,105 Z" fill="none" stroke="${selectedBone==='ribs'?'#38bdf8':'#f1f5f9'}" stroke-width="6"/>
+                    <line x1="117" y1="122" x2="183" y2="122" stroke="${selectedBone==='ribs'?'#38bdf8':'#f1f5f9'}" stroke-width="5"/>
+                    <line x1="118" y1="138" x2="182" y2="138" stroke="${selectedBone==='ribs'?'#38bdf8':'#f1f5f9'}" stroke-width="5"/>
+                    <line x1="121" y1="154" x2="179" y2="154" stroke="${selectedBone==='ribs'?'#38bdf8':'#f1f5f9'}" stroke-width="5"/>
+                  </g>
+                  <path d="M120,208 L180,208 L172,232 L128,232 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                  <g class="bone-hotspot" onclick="selectBone('arm')">
+                    <rect x="92" y="102" width="12" height="58" rx="6" transform="rotate(12 92 102)" fill="${selectedBone==='arm'?'#38bdf8':'#f8fafc'}"/>
+                    <rect x="80" y="162" width="10" height="56" rx="5" transform="rotate(8 80 162)" fill="${selectedBone==='arm'?'#38bdf8':'#f8fafc'}"/>
+                    <rect x="196" y="102" width="12" height="58" rx="6" transform="rotate(-12 196 102)" fill="${selectedBone==='arm'?'#38bdf8':'#f8fafc'}"/>
+                    <rect x="210" y="162" width="10" height="56" rx="5" transform="rotate(-8 210 162)" fill="${selectedBone==='arm'?'#38bdf8':'#f8fafc'}"/>
+                  </g>
+                  <g class="bone-hotspot" onclick="selectBone('leg')">
+                    <rect x="126" y="234" width="14" height="75" rx="7" fill="${selectedBone==='leg'?'#38bdf8':'#f8fafc'}"/>
+                    <rect x="127" y="315" width="12" height="75" rx="6" fill="${selectedBone==='leg'?'#38bdf8':'#f8fafc'}"/>
+                    <rect x="160" y="234" width="14" height="75" rx="7" fill="${selectedBone==='leg'?'#38bdf8':'#f8fafc'}"/>
+                    <rect x="161" y="315" width="12" height="75" rx="6" fill="${selectedBone==='leg'?'#38bdf8':'#f8fafc'}"/>
+                  </g>
+                  <text x="15" y="45" fill="#38bdf8" font-size="12" font-weight="bold" class="cursor-pointer" onclick="selectBone('skull')">● Skull</text>
+                  <text x="225" y="78" fill="#38bdf8" font-size="12" font-weight="bold" class="cursor-pointer" onclick="selectBone('jaw')">● Jaw</text>
+                  <text x="215" y="138" fill="#38bdf8" font-size="12" font-weight="bold" class="cursor-pointer" onclick="selectBone('ribs')">● Rib cage</text>
+                  <text x="10" y="145" fill="#38bdf8" font-size="12" font-weight="bold" class="cursor-pointer" onclick="selectBone('arm')">● Arm bone</text>
+                  <text x="15" y="195" fill="#38bdf8" font-size="12" font-weight="bold" class="cursor-pointer" onclick="selectBone('spine')">● Spine</text>
+                  <text x="15" y="310" fill="#38bdf8" font-size="12" font-weight="bold" class="cursor-pointer" onclick="selectBone('leg')">● Leg bone</text>
+                </svg>
+              </div>
+
+              <div class="md:col-span-6 space-y-4">
+                <div class="flex flex-wrap gap-2">
+                  ${Object.keys(boneDetails).map(key => `
+                    <button onclick="selectBone('${key}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${selectedBone === key ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'}">
+                      ${boneDetails[key].name}
+                    </button>
+                  `).join('')}
+                </div>
+
+                ${boneInfo ? `
+                  <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5 transition-all">
+                    <span class="text-xs font-extrabold uppercase text-sky-600">Selected Bone</span>
+                    <h4 class="text-xl font-extrabold text-slate-900 mt-1">${boneInfo.name}</h4>
+                    <p class="text-slate-700 text-sm mt-2 leading-relaxed">${boneInfo.desc}</p>
+                    <div class="mt-4 bg-amber-100/80 border-l-4 border-amber-500 p-3 rounded-r-xl text-xs font-semibold text-amber-950">
+                      💡 ${boneInfo.examTip}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center text-slate-500">
+                    <p class="text-sm font-semibold">👆 Click any bone name or part on the skeleton diagram to see its job and exam tips!</p>
+                  </div>
+                `}
+
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4">
+                  <h4 class="text-sm font-extrabold text-indigo-950">🔬 Think Like a Scientist: Animal Skeleton Clues</h4>
+                  <p class="text-xs text-slate-600 mt-1 mb-2">How can scientists identify an animal just by looking at its skeleton?</p>
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-white p-2.5 rounded-xl border border-indigo-100"><strong>🐦 Bird:</strong> Has wing bones and a beak; no teeth.</div>
+                    <div class="bg-white p-2.5 rounded-xl border border-indigo-100"><strong>🐇 Rabbit:</strong> Long hind (back) leg bones for hopping; long ears (not bone).</div>
+                    <div class="bg-white p-2.5 rounded-xl border border-indigo-100"><strong>🐸 Frog:</strong> Wide mouth, long back legs for jumping, and <strong>no tail</strong>.</div>
+                    <div class="bg-white p-2.5 rounded-xl border border-indigo-100"><strong>🐊 Crocodile:</strong> Long snout with sharp teeth, four short legs, and a <strong>very long tail</strong>.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${renderQuizSection('1.1', quizzes['1.1'])}
+        </div>
+      `;
+    }
+
+    // ==================== LESSON 1.2 ====================
+    function renderLesson1_2() {
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-sky-100">
+            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 1 • Lesson 1.2</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">1.2 Why Do We Need a Skeleton?</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Without a skeleton, our body would be soft and floppy like a jellyfish or a worm! Our skeleton does <strong>four important jobs (functions)</strong>.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+              <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4">
+                <div class="text-2xl mb-2">🏛️</div>
+                <h3 class="font-extrabold text-sky-950 text-base">1. Support & Shape</h3>
+                <p class="text-xs text-slate-600 mt-1">Makes a strong frame inside the body, giving us shape and keeping us upright.</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                <div class="text-2xl mb-2">🛡️</div>
+                <h3 class="font-extrabold text-emerald-950 text-base">2. Protection</h3>
+                <p class="text-xs text-slate-600 mt-1">Protects soft organs inside: <strong>Skull</strong> protects the brain; <strong>Ribs</strong> protect the heart & lungs.</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4">
+                <div class="text-2xl mb-2">🏃</div>
+                <h3 class="font-extrabold text-amber-950 text-base">3. Movement</h3>
+                <p class="text-xs text-slate-600 mt-1">Bones work together with muscles so we can walk, run, bend, and lift objects.</p>
+              </div>
+              <div class="bg-purple-50 border border-purple-100 rounded-2xl p-4">
+                <div class="text-2xl mb-2">📏</div>
+                <h3 class="font-extrabold text-purple-950 text-base">4. Growth</h3>
+                <p class="text-xs text-slate-600 mt-1">We grow bigger because our skeleton grows! Bones get longer and thicker until age 18–20.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-rose-600">Health & Science Fact</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-1">Broken Bones (Fractures) & X-Rays</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Sometimes accidents happen and a bone breaks. A broken bone is called a <strong>fracture</strong>.
+              </p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-700">
+                <li class="bg-slate-50 p-3 rounded-xl">📸 <strong>How do doctors see it?</strong> Doctors take special photos called <strong>X-rays</strong> to see bones inside the body.</li>
+                <li class="bg-slate-50 p-3 rounded-xl">🩹 <strong>How do broken bones mend?</strong> The broken ends of the bone slowly grow back together again (a plaster cast keeps them still).</li>
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-indigo-600">Exam Chart Skills</span>
+              <h3 class="text-xl font-extrabold text-slate-900 mt-1">Nasreen's Family Upper Arm Bone Chart</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-4">Reading bar charts is a key Cambridge exam skill!</p>
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span>Meshack (Dad – Adult)</span><span>34 cm (Longest)</span></div>
+                  <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-indigo-600 h-3 rounded-full" style="width: 100%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span>Fatima (Mum – Adult)</span><span>30 cm</span></div>
+                  <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-indigo-500 h-3 rounded-full" style="width: 88%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span>Ali (Older Brother)</span><span>25 cm</span></div>
+                  <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-sky-500 h-3 rounded-full" style="width: 73%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span>Nasreen (Middle Child)</span><span>23 cm</span></div>
+                  <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-sky-400 h-3 rounded-full" style="width: 67%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold mb-1"><span>Ahmed (Youngest Brother)</span><span>14 cm (Shortest)</span></div>
+                  <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-amber-500 h-3 rounded-full" style="width: 41%"></div></div>
+                </div>
+              </div>
+              <p class="text-xs text-indigo-900 bg-indigo-50 p-3 rounded-xl mt-4 font-medium">
+                💡 <strong>Conclusion:</strong> Meshack and Fatima are the parents because adults have the longest bones (stopped growing at age 18–20). Baby sister Meera would have a bone shorter than 14 cm (around 8–10 cm).
+              </p>
+            </div>
+          </div>
+
+          ${renderQuizSection('1.2', quizzes['1.2'])}
+        </div>
+      `;
+    }
+
+    // ==================== LESSON 1.3 ====================
+    function renderLesson1_3() {
+      const isLifted = armState === 'lifted';
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-sky-100">
+            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 1 • Lesson 1.3</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">1.3 Skeletons and Movement</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Bones are hard and cannot bend on their own. To move our skeleton, we need <strong>muscles</strong> joined to our bones. Muscles work by <strong>pulling</strong> on bones—they never push!
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase text-emerald-600">Interactive Simulation</span>
+                <h3 class="text-xl font-extrabold text-slate-900">How Arm Muscles Work in Pairs</h3>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="setArmState('lifted')" class="px-4 py-2 rounded-xl text-sm font-bold transition ${isLifted ? 'bg-sky-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  💪 Lift Weight (Bend Arm)
+                </button>
+                <button onclick="setArmState('lowered')" class="px-4 py-2 rounded-xl text-sm font-bold transition ${!isLifted ? 'bg-sky-600 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  👇 Lower Arm (Straighten)
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-6 bg-slate-900 rounded-2xl p-6 flex flex-col items-center">
+                <svg viewBox="0 0 320 240" class="w-full max-w-[300px]">
+                  <rect x="75" y="25" width="22" height="100" rx="10" fill="#e2e8f0"/>
+                  <circle cx="86" cy="25" r="14" fill="#94a3b8"/>
+                  <text x="20" y="30" fill="#cbd5e1" font-size="11" font-weight="bold">Shoulder (A)</text>
+
+                  ${isLifted ? `
+                    <rect x="86" y="115" width="115" height="18" rx="9" transform="rotate(-25 86 115)" fill="#f8fafc"/>
+                    <ellipse cx="105" cy="75" rx="18" ry="38" fill="#f43f5e" stroke="#fda4af" stroke-width="2"/>
+                    <text x="130" y="65" fill="#fda4af" font-size="11" font-weight="bold">Front Muscle (Bicep):</text>
+                    <text x="130" y="79" fill="#ffffff" font-size="11" font-weight="bold">CONTRACTS (Short & Fat)</text>
+                    <ellipse cx="67" cy="78" rx="7" ry="44" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+                    <text x="8" y="150" fill="#bae6fd" font-size="11" font-weight="bold">Back Muscle: RELAXES</text>
+                  ` : `
+                    <rect x="86" y="122" width="120" height="18" rx="9" transform="rotate(25 86 122)" fill="#f8fafc"/>
+                    <ellipse cx="100" cy="78" rx="8" ry="44" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+                    <text x="120" y="68" fill="#bae6fd" font-size="11" font-weight="bold">Front Muscle (Bicep):</text>
+                    <text x="120" y="82" fill="#ffffff" font-size="11" font-weight="bold">RELAXES (Long & Thin)</text>
+                    <ellipse cx="65" cy="75" rx="16" ry="36" fill="#f43f5e" stroke="#fda4af" stroke-width="2"/>
+                    <text x="8" y="155" fill="#fda4af" font-size="11" font-weight="bold">Back Muscle: CONTRACTS</text>
+                  `}
+                </svg>
+              </div>
+
+              <div class="md:col-span-6 space-y-4">
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5">
+                  <h4 class="font-extrabold text-sky-950 text-base mb-2">
+                    ${isLifted ? "When you LIFT your arm:" : "When you LOWER your arm:"}
+                  </h4>
+                  <ul class="space-y-2 text-sm text-slate-700">
+                    <li>🔴 <strong>Front muscle (Bicep):</strong> ${isLifted ? "<strong>Contracts</strong> — gets <strong>shorter</strong> and <strong>fatter</strong>, pulling the forearm up." : "<strong>Relaxes</strong> — gets <strong>longer</strong> and <strong>thinner</strong>."}</li>
+                    <li>🔵 <strong>Back muscle (Tricep):</strong> ${isLifted ? "<strong>Relaxes</strong> — gets <strong>longer</strong> and <strong>thinner</strong>." : "<strong>Contracts</strong> — gets <strong>shorter</strong> and <strong>fatter</strong>, pulling the arm straight."}</li>
+                  </ul>
+                </div>
+
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-2xl text-xs text-amber-950 space-y-1">
+                  <p class="font-extrabold">⭐ Key Exam Rules to Memorize:</p>
+                  <p>1. Muscles always work in <strong>pairs</strong>.</p>
+                  <p>2. The muscle that is working <strong>contracts</strong> (gets shorter and fatter).</p>
+                  <p>3. The muscle that is resting <strong>relaxes</strong> (gets longer and thinner).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${renderQuizSection('1.3', quizzes['1.3'])}
+        </div>
+      `;
+    }
+
+    // ==================== LESSON 1.4 ====================
+    function renderLesson1_4() {
+      const keyMessages = {
+        start: { q: "Does the animal have legs?", yes: "hasLegs", no: "noLegs" },
+        hasLegs: { q: "Does it have 6 legs?", yes: "sixLegs", no: "notSixLegs" },
+        sixLegs: { q: "Does it have wings?", yes: "resBee", no: "resAnt" },
+        notSixLegs: { q: "Does it have 8 legs?", yes: "resSpider", no: "resCentipede" },
+        noLegs: { q: "Does it have a shell?", yes: "resSnail", no: "noShell" },
+        noShell: { q: "Does it have many body segments?", yes: "resWorm", no: "resSlug" },
+        resBee: "🐝 It is a BEE! (Has legs → 6 legs → Has wings)",
+        resAnt: "🐜 It is an ANT! (Has legs → 6 legs → No wings)",
+        resSpider: "🕷️ It is a SPIDER! (Has legs → Not 6 legs → 8 legs)",
+        resCentipede: "🐛 It is a CENTIPEDE! (Has legs → Not 6 or 8 legs)",
+        resSnail: "🐌 It is a SNAIL! (No legs → Has a shell)",
+        resWorm: "🪱 It is an EARTHWORM! (No legs → No shell → Many body segments)",
+        resSlug: "🐌 It is a SLUG! (No legs → No shell → No body segments)"
+      };
+      const node = keyMessages[keyStep] || keyMessages.start;
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-sky-100">
+            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 1 • Lesson 1.4</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">1.4 Different Kinds of Skeletons</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Not all animals have a skeleton inside their body like humans! Scientists sort animals into two main groups: <strong>Vertebrates</strong> and <strong>Invertebrates</strong>.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
+                <h3 class="text-lg font-extrabold text-emerald-950">🐟 Vertebrates (Have a Backbone)</h3>
+                <p class="text-sm text-slate-700 mt-1">Animals with a skeleton and a <strong>backbone (spine)</strong> inside their body.</p>
+                <p class="text-xs font-bold text-emerald-800 mt-3 bg-white/80 p-2.5 rounded-xl">Examples: Humans, Fish, Cats, Rabbits, Birds, Frogs, Crocodiles.</p>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                <h3 class="text-lg font-extrabold text-amber-950">🪲 Invertebrates (No Backbone)</h3>
+                <p class="text-sm text-slate-700 mt-1">Animals that <strong>do not have a backbone</strong>. Many have a hard outer covering called an <strong>exoskeleton</strong>.</p>
+                <p class="text-xs font-bold text-amber-900 mt-3 bg-white/80 p-2.5 rounded-xl">With Exoskeleton: Beetle, Crab, Ant, Spider.<br>Soft-bodied (No skeleton): Earthworm, Slug, Jellyfish.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-indigo-600">Interactive Scientific Skill</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Try the Invertebrate Identification Key</h3>
+                <p class="text-xs text-slate-500 mt-1">Think of one invertebrate (Bee, Ant, Spider, Centipede, Snail, Earthworm, or Slug) and answer the questions!</p>
+              </div>
+              <button onclick="setKeyStep('start')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl">🔄 Restart Key</button>
+            </div>
+
+            <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6 text-center max-w-xl mx-auto">
+              ${typeof node === 'string' ? `
+                <div class="text-lg font-extrabold text-indigo-950 mb-4">${node}</div>
+                <button onclick="setKeyStep('start')" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-bold shadow hover:bg-indigo-700">Identify Another Animal</button>
+              ` : `
+                <span class="text-xs font-bold uppercase text-indigo-600">Question</span>
+                <h4 class="text-xl font-extrabold text-slate-900 mt-1 mb-5">${node.q}</h4>
+                <div class="flex justify-center gap-4">
+                  <button onclick="setKeyStep('${node.yes}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition">YES</button>
+                  <button onclick="setKeyStep('${node.no}')" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition">NO</button>
+                </div>
+              `}
+            </div>
+          </div>
+
+          ${renderQuizSection('1.4', quizzes['1.4'])}
+        </div>
+      `;
+    }
+
+    function setKeyStep(next) {
+      keyStep = next;
+      renderCurrentTab();
+    }
+
+    // ==================== LESSON 1.5 ====================
+    function renderLesson1_5() {
+      const gridRows = [
+        ['i','n','j','e','c','t','i','o','n'],
+        ['n','w','e','r','t','a','n','i','o'],
+        ['h','a','s','d','f','b','h','n','l'],
+        ['a','c','b','r','u','l','l','t','h'],
+        ['l','e','d','i','n','e','m','m','d'],
+        ['e','v','f','p','q','t','d','e','f'],
+        ['r','u','r','k','l','g','o','n','u'],
+        ['m','i','x','t','u','r','e','t','p']
+      ];
+
+      const wordCoords = {
+        injection: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8]],
+        mixture: [[7,0],[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+        inhaler: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0]],
+        vaccine: [[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1]],
+        tablet: [[1,4],[2,5],[3,5],[4,5],[5,5]],
+        ointment: [[1,8],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]]
+      };
+
+      const targetWords = [
+        { id: 'injection', label: 'Injection', hint: 'Given with a needle' },
+        { id: 'inhaler', label: 'Inhaler', hint: 'Helps breathing problems' },
+        { id: 'vaccine', label: 'Vaccine', hint: 'Prevents an illness' },
+        { id: 'tablet', label: 'Tablet', hint: 'Solid pill swallowed with water' },
+        { id: 'ointment', label: 'Ointment', hint: 'Cream rubbed onto skin' },
+        { id: 'mixture', label: 'Mixture', hint: 'Liquid medicine swallowed' }
+      ];
+
+      function isCellHighlighted(r, c) {
+        return foundMedWords.some(w => (wordCoords[w] || []).some(([wr, wc]) => wr === r && wc === c));
+      }
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-sky-100">
+            <span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Unit 1 • Lesson 1.5</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-3 mb-2">1.5 Medicines and Infectious Diseases</h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              <strong>Medicines</strong> are drugs that make our bodies better when we are ill, or <strong>prevent</strong> us from getting ill. Both humans, animals, and plants can get infectious diseases!
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-indigo-600">Interactive Word Grid</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Find Six Ways We Take Medicines</h3>
+                <p class="text-xs text-slate-500 mt-1">Click each medicine type below to highlight it in the word grid (left-to-right & top-to-bottom)!</p>
+              </div>
+              <span class="text-xs font-extrabold bg-indigo-100 text-indigo-800 px-3 py-1.5 rounded-full">Found: ${foundMedWords.length} / 6</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-6 flex justify-center">
+                <div class="grid grid-cols-9 gap-1 bg-slate-800 p-3 rounded-2xl shadow-inner">
+                  ${gridRows.map((row, rIdx) => row.map((letter, cIdx) => {
+                    const active = isCellHighlighted(rIdx, cIdx);
+                    return `<div class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg font-extrabold text-sm uppercase transition ${active ? 'bg-emerald-400 text-slate-950 scale-105 shadow' : 'bg-slate-700 text-slate-200'}">${letter}</div>`;
+                  }).join('')).join('')}
+                </div>
+              </div>
+
+              <div class="md:col-span-6 space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                  ${targetWords.map(item => {
+                    const isFound = foundMedWords.includes(item.id);
+                    return `
+                      <button onclick="toggleMedWord('${item.id}')" class="p-3 rounded-xl border text-left transition ${isFound ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-slate-50 border-slate-200 hover:bg-sky-50 text-slate-800'}">
+                        <div class="font-extrabold text-sm flex items-center justify-between">
+                          <span>${item.label}</span>
+                          <span>${isFound ? '✅' : '🔍'}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${item.hint}</p>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs text-sky-950 space-y-1.5">
+                  <p><strong>💡 Question b:</strong> Which type of medicine can <strong>prevent</strong> an illness? → <strong>Vaccine</strong></p>
+                  <p><strong>💡 Question c:</strong> Which type of medicine can help a person with <strong>breathing problems</strong>? → <strong>Inhaler</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-3xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="bg-rose-600 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase">⚠️ Medicine Safety Challenge</span>
+                <h3 class="text-xl font-extrabold text-rose-950 mt-2">Case Study: What Did Marcus Do Wrong?</h3>
+                <p class="text-sm text-rose-900 mt-1">
+                  <em>"Marcus has a headache. He finds some tablets in the bathroom and says: 'My mother takes these, so they must be ok.' He takes three tablets."</em>
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-rose-200">
+              <h4 class="font-extrabold text-slate-900 text-sm mb-3">Four things that are unsafe about the way Marcus took this medicine:</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700">
+                <div class="bg-rose-50/70 p-3 rounded-xl border border-rose-100"><strong>1. No adult permission:</strong> He did not check with an adult before taking the medicine.</div>
+                <div class="bg-rose-50/70 p-3 rounded-xl border border-rose-100"><strong>2. Wrong person's medicine:</strong> The tablets belonged to his mother, not to him (adult medicine can harm children).</div>
+                <div class="bg-rose-50/70 p-3 rounded-xl border border-rose-100"><strong>3. Wrong dose (Too many):</strong> He took three tablets without reading the label instructions.</div>
+                <div class="bg-rose-50/70 p-3 rounded-xl border border-rose-100"><strong>4. Unknown medicine:</strong> He did not check if those tablets were actually for a headache!</div>
+              </div>
+            </div>
+          </div>
+
+          ${renderQuizSection('1.5', quizzes['1.5'])}
+        </div>
+      `;
+    }
+
+    function toggleMedWord(wordId) {
+      if (foundMedWords.includes(wordId)) {
+        foundMedWords = foundMedWords.filter(w => w !== wordId);
+      } else {
+        foundMedWords.push(wordId);
+      }
+      renderCurrentTab();
+    }
+
+    // ==================== REVISION HUB ====================
+    function renderRevisionHub() {
+      const card = vocabulary[flashcardIndex];
+      const availableMeanings = matchingData.map(m => m.meaning).sort();
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 rounded-3xl p-6 md:p-8 shadow-lg">
+            <span class="bg-white/90 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full uppercase">⭐ Complete Exam Prep</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold mt-2">Unit 1: Living Things – Exam Revision Hub</h2>
+            <p class="text-sm md:text-base font-medium text-amber-950 mt-1">
+              Review all 20 key vocabulary flashcards, complete the 10-word matching challenge, practice bar charts, and test yourself with the 20-question exam quiz!
+            </p>
+          </div>
+
+          <!-- 1. Interactive 20 Vocabulary Flashcards -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-sky-600">Active Recall Tool</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Key Vocabulary Flashcards (20 Terms)</h3>
+              </div>
+              <span class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Card ${flashcardIndex + 1} of ${vocabulary.length}</span>
+            </div>
+
+            <div onclick="flipCard()" class="cursor-pointer bg-gradient-to-br ${isFlipped ? 'from-emerald-600 to-teal-700' : 'from-sky-600 to-indigo-700'} text-white rounded-2xl p-8 text-center min-h-[190px] flex flex-col items-center justify-center shadow-md transition-all select-none">
+              <span class="text-xs uppercase tracking-widest font-bold text-white/80 mb-2">
+                ${isFlipped ? 'Definition (Tap to flip back)' : `Lesson ${card.lesson} • Tap card to flip`}
+              </span>
+              <h4 class="text-2xl md:text-3xl font-extrabold">
+                ${isFlipped ? card.def : card.word}
+              </h4>
+              <p class="text-xs text-white/75 mt-3">${isFlipped ? '' : '(Click to see definition)'}</p>
+            </div>
+
+            <div class="flex justify-center gap-3 mt-4">
+              <button onclick="prevCard()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold">⬅️ Previous</button>
+              <button onclick="nextCard()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">Next ➡️</button>
+            </div>
+          </div>
+
+          <!-- 2. Interactive 10-Word Matching Activity -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-indigo-600">Revision Exercise</span>
+                <h3 class="text-xl font-extrabold text-slate-900">Interactive Matching: Words & Meanings (10 Terms)</h3>
+                <p class="text-xs text-slate-500 mt-1">Step 1: Click a <strong>Word</strong> on the left. Step 2: Click its matching <strong>Meaning</strong> on the right!</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full">Vocabulary Match (${matchedPairs.length}/10 Matched)</span>
+                <button onclick="resetMatching()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl">🔄 Reset</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div class="md:col-span-5 space-y-2">
+                <span class="text-xs font-extrabold text-slate-400 uppercase">Word</span>
+                ${matchingData.map(item => {
+                  const isMatched = matchedPairs.includes(item.word);
+                  const isSelected = selectedMatchWord === item.word;
+                  return `
+                    <button onclick="selectWordToMatch('${item.word}')" ${isMatched ? 'disabled' : ''} class="w-full p-3 rounded-xl border text-left font-extrabold text-sm transition flex items-center justify-between ${
+                      isMatched ? 'bg-emerald-100 border-emerald-400 text-emerald-900' :
+                      isSelected ? 'bg-sky-600 border-sky-600 text-white shadow' :
+                      'bg-slate-50 border-slate-200 hover:bg-sky-50 text-slate-800'
+                    }">
+                      <span>${item.word}</span>
+                      <span>${isMatched ? '✅' : isSelected ? '👈' : ''}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="md:col-span-7 space-y-2">
+                <span class="text-xs font-extrabold text-slate-400 uppercase">Meaning</span>
+                ${availableMeanings.map(meaning => {
+                  const matchedObj = matchingData.find(m => m.meaning === meaning);
+                  const isMatched = matchedObj && matchedPairs.includes(matchedObj.word);
+                  return `
+                    <button onclick="selectMeaningToMatch('${meaning.replace(/'/g, "\\'")}')" ${isMatched ? 'disabled' : ''} class="w-full p-3 rounded-xl border text-left text-xs sm:text-sm font-medium transition ${
+                      isMatched ? 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold' :
+                      'bg-white border-slate-200 hover:bg-indigo-50 text-slate-700'
+                    }">
+                      ${meaning}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Medicine Label Reading & Mira's Bar Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-rose-600">Exam Label Reading</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1 mb-3">Mrs. Pather's Medicine Bottle</h3>
+              <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-center mb-4">
+                <p class="text-xs font-extrabold uppercase text-amber-800 mb-1">📋 Bottle Label</p>
+                <p class="text-sm font-bold text-slate-900 italic">
+                  "Take two tablets every day for five days. Take one tablet after breakfast and one tablet after supper."
+                </p>
+              </div>
+              <div class="space-y-2 text-xs text-slate-700">
+                <div class="bg-slate-50 p-3 rounded-xl"><strong>a. What time of day should she take her tablets?</strong> → After breakfast and after supper.</div>
+                <div class="bg-slate-50 p-3 rounded-xl"><strong>b. Total number of tablets she must take?</strong> → <strong>10 tablets</strong> (2 tablets × 5 days).</div>
+                <div class="bg-slate-50 p-3 rounded-xl"><strong>c. Should she take them before eating food?</strong> → No, the label says <em>after</em> breakfast and <em>after</em> supper.</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 card-shadow border border-slate-100">
+              <span class="text-xs font-bold uppercase text-indigo-600">Interactive Bar Chart Practice</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1">Mira's Group: Lower Leg Bone Length</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-3">Click the + / - buttons to build the bars for Naima (25 cm), Gita (20 cm), and Padmini (23 cm)!</p>
+
+              <div class="grid grid-cols-4 gap-2 items-end h-44 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                ${['Mira', 'Naima', 'Gita', 'Padmini'].map(person => {
+                  const val = miraChartValues[person];
+                  const target = { Mira: 22, Naima: 25, Gita: 20, Padmini: 23 }[person];
+                  const isDone = val === target;
+                  return `
+                    <div class="flex flex-col items-center h-full justify-end">
+                      <span class="text-xs font-extrabold mb-1 ${isDone ? 'text-emerald-600' : 'text-slate-700'}">${val} cm</span>
+                      <div class="w-10 rounded-t-lg transition-all ${isDone ? 'bg-emerald-500' : 'bg-sky-500'}" style="height: ${(val / 30) * 100}%"></div>
+                      <span class="text-xs font-bold text-slate-800 mt-2">${person}</span>
+                      ${person !== 'Mira' ? `
+                        <div class="flex gap-1 mt-1">
+                          <button onclick="adjustMiraBar('${person}', -1)" class="w-6 h-6 rounded bg-slate-200 hover:bg-slate-300 font-bold text-xs">-</button>
+                          <button onclick="adjustMiraBar('${person}', 1)" class="w-6 h-6 rounded bg-sky-200 hover:bg-sky-300 font-bold text-xs">+</button>
+                        </div>
+                      ` : `<span class="text-[10px] text-slate-400 mt-1">(Given)</span>`}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <p class="text-xs text-indigo-900 bg-indigo-50 p-3 rounded-xl mt-3">
+                <strong>Chart Answers:</strong> Longest leg bone = <strong>Naima (25 cm)</strong> • Shortest = <strong>Gita (20 cm)</strong> • Difference = <strong>5 cm</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- 4. Comprehensive 20-Question Exam Practice Quiz with Student Name, Live Scoreboard & Submit Button -->
+          ${renderQuizSection('revision', quizzes['revision'], true)}
+        </div>
+      `;
+    }
+
+    // ==================== REUSABLE QUIZ COMPONENT ====================
+    function renderQuizSection(quizId, questions, isExamMode = false) {
+      const safeQuizId = quizId.replace(/\./g, '_');
+      let correctCount = 0;
+      let wrongCount = 0;
+      questions.forEach((q, idx) => {
+        const record = quizAnswersState[`${quizId}-${idx}`];
+        if (record) {
+          if (record.isCorrect) correctCount++;
+          else wrongCount++;
+        }
+      });
+      const answeredCount = correctCount + wrongCount;
+
+      const scoreboardHeader = isExamMode ? `
+        <div class="bg-slate-900 text-white rounded-2xl p-5 mb-6 border border-slate-700 shadow-inner">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex-1">
+              <label for="student-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-sky-300 mb-1.5">
+                ✍️ Enter Student Name
+              </label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input
+                  id="student-name-input"
+                  type="text"
+                  value="${studentName.replace(/"/g, '&quot;')}"
+                  oninput="updateStudentName(this.value)"
+                  placeholder="Type your full name here..."
+                  class="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-sky-400"
+                />
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="bg-emerald-500/20 border border-emerald-500/40 px-3 py-2 rounded-xl text-center">
+                    <span class="block text-[10px] uppercase font-bold text-emerald-300">Correct</span>
+                    <span id="score-correct-${quizId}" class="text-base font-extrabold text-emerald-400">${correctCount}</span>
+                  </div>
+                  <div class="bg-rose-500/20 border border-rose-500/40 px-3 py-2 rounded-xl text-center">
+                    <span class="block text-[10px] uppercase font-bold text-rose-300">Wrong</span>
+                    <span id="score-wrong-${quizId}" class="text-base font-extrabold text-rose-400">${wrongCount}</span>
+                  </div>
+                  <div class="bg-amber-400/20 border border-amber-400/50 px-3.5 py-2 rounded-xl text-center">
+                    <span class="block text-[10px] uppercase font-bold text-amber-300">Total Score</span>
+                    <span id="score-total-${quizId}" class="text-base font-extrabold text-amber-300">${correctCount} / ${questions.length}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 self-start lg:self-end">
+              <button
+                onclick="retakeQuiz('${quizId}', ${questions.length})"
+                class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-xl shadow transition flex items-center gap-1.5">
+                <span>🔄</span>
+                <span>Retake Exam</span>
+              </button>
+              <button
+                onclick="submitScoreToTeacher('${quizId}', ${questions.length})"
+                id="submit-score-btn-${quizId}"
+                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-xl shadow transition flex items-center gap-1.5">
+                <span>📤</span>
+                <span>Submit Score to Teacher</span>
+              </button>
+            </div>
+          </div>
+          <div id="submit-status-${quizId}" class="${submitStatus.message ? 'mt-3 p-3 rounded-xl text-xs font-bold ' + (submitStatus.type === 'error' ? 'bg-rose-500/20 border border-rose-400 text-rose-200' : 'bg-emerald-500/20 border border-emerald-400 text-emerald-200') : 'hidden mt-3 p-3 rounded-xl text-xs font-bold'}">
+            ${submitStatus.message}
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div id="quiz-container-${quizId}" class="bg-white rounded-3xl p-6 md:p-8 card-shadow border border-sky-100">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-600">Exam Practice & Self-Check</span>
+              <h3 class="text-xl font-extrabold text-slate-900">
+                ${quizId === 'revision' ? `Unit 1 Comprehensive Exam Practice Quiz (${questions.length} Questions)` : 'End-of-Lesson Exam-Style Quiz'}
+              </h3>
+            </div>
+            <span id="quiz-progress-${quizId}" class="text-xs bg-amber-100 text-amber-900 font-bold px-3 py-1 rounded-full">
+              Answered: ${answeredCount} / ${questions.length}
+            </span>
+          </div>
+
+          ${scoreboardHeader}
+
+          <div class="space-y-6">
+            ${questions.map((item, qIdx) => {
+              const saved = quizAnswersState[`${quizId}-${qIdx}`];
+              return `
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200">
+                  <p class="font-extrabold text-slate-900 text-sm md:text-base mb-3">${qIdx + 1}. ${item.q}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${item.options.map((opt, oIdx) => {
+                      let btnClasses = 'bg-white hover:bg-sky-50 border-slate-200 text-slate-800';
+                      let disabledAttr = '';
+                      if (saved) {
+                        disabledAttr = 'disabled';
+                        if (oIdx === item.answer) {
+                          btnClasses = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                        } else if (oIdx === saved.selected && !saved.isCorrect) {
+                          btnClasses = 'bg-rose-100 border-rose-500 text-rose-950 font-bold';
+                        } else {
+                          btnClasses = 'bg-white border-slate-200 text-slate-500 opacity-75';
+                        }
+                      }
+                      return `
+                        <button
+                          onclick="checkAnswer('${quizId}', ${qIdx}, ${oIdx}, ${item.answer}, '${item.exp.replace(/'/g, "\\'")}', ${questions.length})"
+                          id="opt-${safeQuizId}-${qIdx}-${oIdx}"
+                          ${disabledAttr}
+                          class="opt-btn-${safeQuizId}-${qIdx} text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${btnClasses}">
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div id="feedback-${quizId}-${qIdx}" class="${saved ? 'mt-3 p-3 rounded-xl text-xs font-semibold ' + (saved.isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200') : 'hidden mt-3 p-3 rounded-xl text-xs font-semibold'}">
+                    ${saved ? (saved.isCorrect ? `✅ Correct! ${item.exp}` : `❌ Not quite. ${item.exp}`) : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateStudentName(val) {
+      studentName = val;
+    }
+
+    function checkAnswer(quizId, qIdx, selectedIdx, correctIdx, explanation, totalQuestions) {
+      if (quizAnswersState[`${quizId}-${qIdx}`]) return;
+
+      const safeQuizId = quizId.replace(/\./g, '_');
+      const isCorrect = selectedIdx === correctIdx;
+      quizAnswersState[`${quizId}-${qIdx}`] = { selected: selectedIdx, isCorrect };
+
+      const buttons = document.querySelectorAll(`.opt-btn-${safeQuizId}-${qIdx}`);
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-sky-50', 'bg-white');
+        if (idx === correctIdx) {
+          btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'font-bold');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950', 'font-bold');
+        } else {
+          btn.classList.add('bg-white', 'opacity-75');
+        }
+      });
+
+      const fb = document.getElementById(`feedback-${quizId}-${qIdx}`);
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200';
+        fb.innerHTML = `✅ Correct! ${explanation}`;
+      } else {
+        fb.className = 'mt-3 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-900 border border-rose-200';
+        fb.innerHTML = `❌ Not quite. ${explanation}`;
+      }
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (let i = 0; i < totalQuestions; i++) {
+        const rec = quizAnswersState[`${quizId}-${i}`];
+        if (rec) {
+          if (rec.isCorrect) correctCount++;
+          else wrongCount++;
+        }
+      }
+
+      const progressEl = document.getElementById(`quiz-progress-${quizId}`);
+      if (progressEl) progressEl.textContent = `Answered: ${correctCount + wrongCount} / ${totalQuestions}`;
+
+      const correctEl = document.getElementById(`score-correct-${quizId}`);
+      const wrongEl = document.getElementById(`score-wrong-${quizId}`);
+      const totalEl = document.getElementById(`score-total-${quizId}`);
+      if (correctEl) correctEl.textContent = correctCount;
+      if (wrongEl) wrongEl.textContent = wrongCount;
+      if (totalEl) totalEl.textContent = `${correctCount} / ${totalQuestions}`;
+    }
+
+    function retakeQuiz(quizId, totalQuestions) {
+      for (let i = 0; i < totalQuestions; i++) {
+        delete quizAnswersState[`${quizId}-${i}`];
+      }
+      submitStatus = { loading: false, message: '', type: '' };
+      renderCurrentTab();
+      const quizEl = document.getElementById(`quiz-container-${quizId}`);
+      if (quizEl) {
+        quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    async function submitScoreToTeacher(quizId, totalQuestions) {
+      const statusEl = document.getElementById(`submit-status-${quizId}`);
+      const btnEl = document.getElementById(`submit-score-btn-${quizId}`);
+
+      if (!studentName || !studentName.trim()) {
+        submitStatus = { loading: false, message: '⚠️ Please enter your full name first before submitting your score!', type: 'error' };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400 text-rose-200';
+          statusEl.textContent = submitStatus.message;
+        }
+        const nameInput = document.getElementById('student-name-input');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      for (let i = 0; i < totalQuestions; i++) {
+        const rec = quizAnswersState[`${quizId}-${i}`];
+        if (rec) {
+          if (rec.isCorrect) correctCount++;
+          else wrongCount++;
+        }
+      }
+
+      if (correctCount + wrongCount === 0) {
+        submitStatus = { loading: false, message: '⚠️ Please answer at least one question before submitting!', type: 'error' };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400 text-rose-200';
+          statusEl.textContent = submitStatus.message;
+        }
+        return;
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span>⏳</span><span>Sending...</span>';
+      }
+
+      try {
+        await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            studentName: studentName.trim(),
+            correct: correctCount,
+            wrong: wrongCount,
+            totalScore: `${correctCount} / ${totalQuestions}`
+          })
+        });
+
+        submitStatus = {
+          loading: false,
+          message: `✅ Score submitted successfully for ${studentName.trim()} (${correctCount} / ${totalQuestions})!`,
+          type: 'success'
+        };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400 text-emerald-200';
+          statusEl.textContent = submitStatus.message;
+        }
+      } catch (err) {
+        submitStatus = {
+          loading: false,
+          message: '❌ Could not send score. Please check your internet connection and try again.',
+          type: 'error'
+        };
+        if (statusEl) {
+          statusEl.className = 'mt-3 p-3 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400 text-rose-200';
+          statusEl.textContent = submitStatus.message;
+        }
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = '<span>📤</span><span>Submit Score to Teacher</span>';
+        }
+      }
+    }
+
+    // Interactive helpers
+    function selectBone(boneKey) {
+      selectedBone = boneKey;
+      renderCurrentTab();
+    }
+
+    function setArmState(state) {
+      armState = state;
+      renderCurrentTab();
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      renderCurrentTab();
+    }
+
+    function nextCard() {
+      flashcardIndex = (flashcardIndex + 1) % vocabulary.length;
+      isFlipped = false;
+      renderCurrentTab();
+    }
+
+    function prevCard() {
+      flashcardIndex = (flashcardIndex - 1 + vocabulary.length) % vocabulary.length;
+      isFlipped = false;
+      renderCurrentTab();
+    }
+
+    function selectWordToMatch(word) {
+      selectedMatchWord = word;
+      renderCurrentTab();
+    }
+
+    function selectMeaningToMatch(meaning) {
+      if (!selectedMatchWord) return;
+      const target = matchingData.find(m => m.word === selectedMatchWord);
+      if (target && target.meaning === meaning) {
+        matchedPairs.push(selectedMatchWord);
+        selectedMatchWord = null;
+        renderCurrentTab();
+      } else {
+        selectedMatchWord = null;
+        renderCurrentTab();
+      }
+    }
+
+    function resetMatching() {
+      matchedPairs = [];
+      selectedMatchWord = null;
+      renderCurrentTab();
+    }
+
+    function adjustMiraBar(person, delta) {
+      const nextVal = Math.max(0, Math.min(30, miraChartValues[person] + delta));
+      miraChartValues[person] = nextVal;
+      renderCurrentTab();
+    }
+
+    // Initialize App
+    switchTab('1.1');
+  </script>
+</body>
+</html>
